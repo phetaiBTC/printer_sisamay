@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ໃບເສັດ — SAL-20260617-000001</title>
+<style>
+  :root{
+    --paper:#ffffff;
+    --ink:#1a1a1a;
+    --muted:#7a7a7a;
+    --line:#d9d9d9;
+    --accent:#0f6e4f;          /* HAL green */
+    --accent-soft:#e7f3ee;
+    --bg:#eceae5;
+    --mono:'SF Mono','Roboto Mono','Liberation Mono',ui-monospace,Menlo,Consolas,monospace;
+    --lao:'Noto Sans Lao','Phetsarath OT','Lao UI',system-ui,sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--lao);
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 16px 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---- receipt paper ---- */
+  .receipt{
+    width:340px;
+    background:var(--paper);
+    padding:26px 24px 20px;
+    box-shadow:0 14px 40px rgba(0,0,0,.14);
+    position:relative;
+  }
+  /* zig-zag torn edges */
+  .receipt::before,.receipt::after{
+    content:"";
+    position:absolute;left:0;right:0;height:8px;
+    background:
+      linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/12px 12px repeat-x,
+      linear-gradient(-135deg,var(--paper) 50%,transparent 51%) 0 0/12px 12px repeat-x;
+  }
+  .receipt::before{top:-8px;transform:scaleY(-1)}
+  .receipt::after{bottom:-8px}
+
+  /* ---- header ---- */
+  .brand{text-align:center;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+  .logo{
+    width:46px;height:46px;border-radius:12px;
+    background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:700;font-size:20px;letter-spacing:.5px;
+    margin:0 auto 10px;
+  }
+  .brand h1{font-size:18px;font-weight:700;letter-spacing:.3px}
+  .brand .sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+  .doc-title{
+    text-align:center;font-size:12px;font-weight:600;letter-spacing:2px;
+    text-transform:uppercase;margin:14px 0 4px;color:var(--accent);
+  }
+
+  /* ---- meta ---- */
+  .meta{font-family:var(--mono);font-size:11.5px;color:#333;margin-top:10px}
+  .meta .row{display:flex;justify-content:space-between;padding:2px 0}
+  .meta .row span:first-child{color:var(--muted)}
+  .badge{
+    display:inline-block;font-family:var(--lao);font-size:10px;font-weight:600;
+    padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+  }
+
+  .sep{border:none;border-top:1px dashed var(--line);margin:14px 0}
+
+  /* ---- items ---- */
+  .items-head{
+    display:flex;justify-content:space-between;
+    font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+    padding-bottom:8px;
+  }
+  .item{padding:7px 0}
+  .item .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .item .name{font-size:13.5px;font-weight:600}
+  .item .total{font-family:var(--mono);font-size:13px;font-weight:600;white-space:nowrap}
+  .item .calc{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px}
+  .item .lot{font-size:10px;color:var(--muted);margin-top:1px}
+
+  /* ---- summary ---- */
+  .summary{font-family:var(--mono);font-size:12.5px;margin-top:4px}
+  .summary .row{display:flex;justify-content:space-between;padding:3px 0;color:#333}
+  .summary .row span:first-child{font-family:var(--lao);color:var(--muted)}
+  .grand{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:10px;padding:12px;background:var(--accent);color:#fff;border-radius:8px;
+  }
+  .grand .label{font-family:var(--lao);font-size:13px;font-weight:600}
+  .grand .val{font-family:var(--mono);font-size:20px;font-weight:700}
+  .grand .ccy{font-size:11px;opacity:.85;font-weight:500}
+
+  /* ---- payment ---- */
+  .pay .row{display:flex;justify-content:space-between;padding:3px 0;font-family:var(--mono);font-size:12.5px}
+  .pay .row span:first-child{font-family:var(--lao);color:var(--muted)}
+
+  /* ---- footer ---- */
+  .footer{text-align:center;margin-top:16px}
+  .thanks{font-size:13px;font-weight:600}
+  .footer .note{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+  .barcode{
+    margin:14px auto 0;height:46px;width:78%;
+    background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px);
+  }
+  .barcode-no{font-family:var(--mono);font-size:11px;letter-spacing:3px;color:#333;margin-top:6px}
+
+  /* ---- controls (screen only) ---- */
+  .toolbar{margin-top:24px;display:flex;gap:10px}
+  .btn{
+    font-family:var(--lao);font-size:13px;font-weight:600;cursor:pointer;
+    border:none;border-radius:10px;padding:11px 20px;transition:.15s;
+  }
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#0c5a40}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  /* ---- print ---- */
+  @media print{
+    @page{size:80mm auto;margin:0}
+    body{background:#fff;padding:0;display:block}
+    .receipt{width:80mm;box-shadow:none;padding:6mm 5mm}
+    .receipt::before,.receipt::after{display:none}
+    .toolbar{display:none}
+    .grand{background:#fff !important;color:#000 !important;border:1.5px solid #000;border-radius:0}
+    .logo{background:#000 !important}
+    .doc-title,.summary .row span:first-child,.badge{color:#000 !important}
+    .badge{background:#fff;border:1px solid #000}
+  }
+</style>
+</head>
+<body>
+  <div class="receipt" id="receipt"></div>
+
+  <div class="toolbar">
+    <button class="btn primary" onclick="window.print()">ພິມໃບເສັດ</button>
+    <button class="btn ghost" onclick="navigator.clipboard.writeText(SALE.saleNo)">ສຳເນົາເລກບິນ</button>
+  </div>
+
+<script>
+  // ===== วาง response.data จาก API ตรงนี้ =====
+  const SALE = {
+    "id":"019ed5dd-fe94-70e7-9e93-2bd0efadc4db",
+    "saleNo":"SAL-20260617-000001",
+    "branchId":"019ed390-f0d1-72ca-bf55-d6b777180648",
+    "cashierName":"admin",
+    "status":"COMPLETED",
+    "subtotal":5000,
+    "discountAmount":0,
+    "taxAmount":500,
+    "serviceCharge":0,
+    "totalAmount":5500,
+    "paidAmount":5500,
+    "changeAmount":0,
+    "createdAt":"ພຸດ 17-06-2026",
+    "items":[
+      {"productName":"Lux","unitName":"g","lotNumber":null,"quantity":1,
+       "regularPrice":5000,"salePrice":5000,"discountAmount":0,"totalPrice":5000}
+    ],
+    "payments":[
+      {"paymentMethod":"CASH","amount":5500,"referenceNo":"","paymentStatus":"PAID",
+       "paymentDate":"ພຸດ 17-06-2026"}
+    ]
+  };
+
+  // ===== ຕັ້ງຄ່າຮ້ານ (ແກ້ໄດ້) =====
+  const STORE = {
+    name:"HAL Store",
+    addr:"ນະຄອນຫຼວງວຽງຈັນ, ສປປ ລາວ",
+    phone:"020 XX XXX XXX",
+    currency:"ກີບ"
+  };
+
+  const STATUS_LO = {COMPLETED:"ສຳເລັດ",PENDING:"ລໍຖ້າ",CANCELLED:"ຍົກເລີກ",REFUNDED:"ຄືນເງິນ"};
+  const METHOD_LO = {CASH:"ເງິນສົດ",TRANSFER:"ໂອນ",QR:"QR",CARD:"ບັດ"};
+  const PAYSTAT_LO = {PAID:"ຈ່າຍແລ້ວ",UNPAID:"ຍັງບໍ່ຈ່າຍ",PARTIAL:"ຈ່າຍບາງສ່ວນ"};
+
+  const n = v => new Intl.NumberFormat("en-US").format(v ?? 0);
+  const esc = s => String(s ?? "").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+  function render(s){
+    const itemsHtml = s.items.map(it=>`
+      <div class="item">
+        <div class="top">
+          <div class="name">${esc(it.productName)}</div>
+          <div class="total">${n(it.totalPrice)}</div>
+        </div>
+        <div class="calc">${n(it.quantity)} ${esc(it.unitName||"")} × ${n(it.salePrice)}${
+          it.discountAmount>0 ? `  (-${n(it.discountAmount)})` : ""}</div>
+        ${it.lotNumber ? `<div class="lot">Lot: ${esc(it.lotNumber)}</div>` : ""}
+      </div>`).join("");
+
+    const optRow = (label,val)=> val>0
+      ? `<div class="row"><span>${label}</span><span>${n(val)}</span></div>` : "";
+
+    const paysHtml = s.payments.map(p=>`
+      <div class="row"><span>${METHOD_LO[p.paymentMethod]||p.paymentMethod}${
+        p.referenceNo?` · ${esc(p.referenceNo)}`:""}</span><span>${n(p.amount)}</span></div>`).join("");
+
+    return `
+      <div class="brand">
+        <div class="logo">HAL</div>
+        <h1>${esc(STORE.name)}</h1>
+        <div class="sub">${esc(STORE.addr)}<br>ໂທ ${esc(STORE.phone)}</div>
+      </div>
+
+      <div class="doc-title">ໃບເສັດຮັບເງິນ</div>
+
+      <div class="meta">
+        <div class="row"><span>ເລກທີ່</span><span>${esc(s.saleNo)}</span></div>
+        <div class="row"><span>ວັນທີ</span><span>${esc(s.createdAt)}</span></div>
+        <div class="row"><span>ແຄຊເຊຍ</span><span>${esc(s.cashierName)}</span></div>
+        <div class="row"><span>ສະຖານະ</span><span class="badge">${STATUS_LO[s.status]||s.status}</span></div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="items-head"><span>ລາຍການ</span><span>ລວມ</span></div>
+      ${itemsHtml}
+
+      <hr class="sep">
+
+      <div class="summary">
+        <div class="row"><span>ລວມຍ່ອຍ</span><span>${n(s.subtotal)}</span></div>
+        ${optRow("ສ່ວນຫຼຸດ", s.discountAmount)}
+        ${optRow("ອາກອນ (VAT)", s.taxAmount)}
+        ${optRow("ຄ່າບໍລິການ", s.serviceCharge)}
+        <div class="grand">
+          <span class="label">ລວມທັງໝົດ</span>
+          <span><span class="val">${n(s.totalAmount)}</span> <span class="ccy">${STORE.currency}</span></span>
+        </div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="pay">
+        ${paysHtml}
+        <div class="row"><span>ຮັບເງິນ</span><span>${n(s.paidAmount)}</span></div>
+        <div class="row"><span>ເງິນທອນ</span><span>${n(s.changeAmount)}</span></div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="footer">
+        <div class="thanks">ຂອບໃຈທີ່ໃຊ້ບໍລິການ</div>
+        <div class="note">ກະລຸນາເກັບໃບເສັດໄວ້ເປັນຫຼັກຖານ<br>Powered by HAL POS</div>
+        <div class="barcode"></div>
+        <div class="barcode-no">${esc(s.saleNo)}</div>
+      </div>`;
+  }
+
+  document.getElementById("receipt").innerHTML = render(SALE);
+</script>
+</body>
+</html>

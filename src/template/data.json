@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "success": true,
+  "message": "Success",
+  "data": {
+    "id": "019ed5dd-fe94-70e7-9e93-2bd0efadc4db",
+    "saleNo": "SAL-20260617-000001",
+    "branchId": "019ed390-f0d1-72ca-bf55-d6b777180648",
+    "cashierId": "019ed390-f100-74a1-9f9c-53354b3f1149",
+    "cashierName": "admin",
+    "status": "COMPLETED",
+    "subtotal": 5000,
+    "discountAmount": 0,
+    "taxAmount": 500,
+    "serviceCharge": 0,
+    "totalAmount": 5500,
+    "paidAmount": 5500,
+    "changeAmount": 0,
+    "createdAt": "ພຸດ 17-06-2026",
+    "updatedAt": "ພຸດ 17-06-2026",
+    "items": [
+      {
+        "id": "019ed5dd-feb4-77ba-b6b7-28ab291c83d3",
+        "productUnitId": "019ed580-31e7-7360-89ad-2cd5c742bb57",
+        "productName": "Lux",
+        "unitName": "g",
+        "lotNumber": null,
+        "quantity": 1,
+        "costPrice": 25000,
+        "regularPrice": 5000,
+        "salePrice": 5000,
+        "discountAmount": 0,
+        "totalPrice": 5000
+      }
+    ],
+    "payments": [
+      {
+        "id": "019ed5dd-feb4-77ba-b6b7-2f591951e173",
+        "paymentMethod": "CASH",
+        "amount": 5500,
+        "currencyId": "019ed390-f046-7398-bdaa-f9be7aadd8d1",
+        "referenceNo": "",
+        "paymentStatus": "PAID",
+        "paymentDate": "ພຸດ 17-06-2026"
+      }
+    ]
+  }
+}
