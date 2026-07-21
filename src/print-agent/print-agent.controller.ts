@@ -4,6 +4,7 @@ import { ConfigStore } from './config-store';
 import { PrinterDiscoveryService, PrinterInfo } from './printer-discovery.service';
 import { PrintTransportService } from './print-transport.service';
 import { toReceiptData } from './sale-adapter';
+import { MAX_COPIES } from './sticker-tspl';
 
 /**
  * Implements the Print Agent contract called by the frontend `servicePrintAgent`:
@@ -52,5 +53,49 @@ export class PrintAgentController {
     // thermal printers have no Lao codepage. See receipt-raster.ts.
     await this.transport.print(printer, buildReceipt(receipt));
     return { success: true };
+  }
+
+  /** Print a 50x30mm price/barcode sticker on the label printer. */
+  @Post('print/sticker')
+  async printSticker(
+    @Body()
+    body: {
+      barcode?: string;
+      price?: number;
+      currency?: string;
+      quantity?: number;
+    },
+  ) {
+    const barcode = body?.barcode?.trim();
+    if (!barcode) {
+      throw new BadRequestException('barcode is required');
+    }
+    const price = Number(body?.price);
+    if (!Number.isFinite(price) || price < 0) {
+      throw new BadRequestException('price must be a non-negative number');
+    }
+    const quantity = body?.quantity === undefined ? 1 : Number(body.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_COPIES) {
+      throw new BadRequestException(
+        `quantity must be a whole number between 1 and ${MAX_COPIES}`,
+      );
+    }
+
+    try {
+      await this.transport.printSticker(this.config.getDefaultPrinter(), {
+        barcode,
+        price,
+        currency: body?.currency,
+        quantity,
+      });
+    } catch (e) {
+      // Content the barcode symbology cannot encode is a client mistake, not an
+      // agent fault; everything else (no printer, USB failure) passes through.
+      if (e instanceof Error && /barcode|quantity/.test(e.message)) {
+        throw new BadRequestException(e.message);
+      }
+      throw e;
+    }
+    return { success: true, quantity };
   }
 }

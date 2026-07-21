@@ -22,7 +22,7 @@ const DEFAULT_WIDTH_MM = 58;
  * TSPL bitmap data is inverted relative to ESC/POS: a set bit means *white*
  * (leave the dot unprinted), a clear bit means black.
  */
-function invert(bits: Buffer): Buffer {
+export function invert(bits: Buffer): Buffer {
   const out = Buffer.alloc(bits.length);
   for (let i = 0; i < bits.length; i++) out[i] = ~bits[i] & 0xff;
   return out;

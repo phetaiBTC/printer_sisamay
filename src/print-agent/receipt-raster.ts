@@ -27,8 +27,11 @@ const FONT_CANDIDATES: [string, string][] = [
   [FONT_LATIN, '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf'],
 ];
 
+/** Font stack for anything rendered to a printer bitmap (Lao + Latin). */
+export const RECEIPT_FONT_STACK = FONT_STACK;
+
 let fontsReady = false;
-function ensureFonts(): void {
+export function ensureFonts(): void {
   if (fontsReady) return;
   for (const [family, path] of FONT_CANDIDATES) {
     if (fs.existsSync(path)) {
@@ -123,14 +126,19 @@ function renderCanvas(ops: PrintOp[]) {
  * means ink. This is the ESC/POS convention; TSPL wants it inverted (see
  * receipt-tspl.ts).
  */
-function packBand(ctx: SKRSContext2D, top: number, rows: number): Buffer {
-  const bytesPerRow = WIDTH_DOTS / 8;
-  const img = ctx.getImageData(0, top, WIDTH_DOTS, rows);
+function packBand(
+  ctx: SKRSContext2D,
+  top: number,
+  rows: number,
+  width = WIDTH_DOTS,
+): Buffer {
+  const bytesPerRow = width / 8;
+  const img = ctx.getImageData(0, top, width, rows);
   const raster = Buffer.alloc(bytesPerRow * rows, 0);
 
   for (let yy = 0; yy < rows; yy++) {
-    for (let xx = 0; xx < WIDTH_DOTS; xx++) {
-      const idx = (yy * WIDTH_DOTS + xx) * 4;
+    for (let xx = 0; xx < width; xx++) {
+      const idx = (yy * width + xx) * 4;
       // Treat near-black (with alpha) pixels as ink.
       const lum = (img.data[idx] + img.data[idx + 1] + img.data[idx + 2]) / 3;
       const alpha = img.data[idx + 3];
@@ -150,16 +158,29 @@ export interface MonoBitmap {
   bits: Buffer;
 }
 
+/**
+ * Pack any canvas into a 1bpp bitmap. Width must be a multiple of 8, since each
+ * output byte carries 8 horizontal pixels.
+ */
+export function canvasToMono(canvas: {
+  width: number;
+  height: number;
+  getContext(t: '2d'): SKRSContext2D;
+}): MonoBitmap {
+  if (canvas.width % 8 !== 0) {
+    throw new Error(`bitmap width must be a multiple of 8, got ${canvas.width}`);
+  }
+  return {
+    widthDots: canvas.width,
+    bytesPerRow: canvas.width / 8,
+    height: canvas.height,
+    bits: packBand(canvas.getContext('2d'), 0, canvas.height, canvas.width),
+  };
+}
+
 /** Render the receipt to a single 1bpp bitmap, for any printer language. */
 export function opsToMono(ops: PrintOp[]): MonoBitmap {
-  const canvas = renderCanvas(ops);
-  const ctx = canvas.getContext('2d');
-  return {
-    widthDots: WIDTH_DOTS,
-    bytesPerRow: WIDTH_DOTS / 8,
-    height: canvas.height,
-    bits: packBand(ctx, 0, canvas.height),
-  };
+  return canvasToMono(renderCanvas(ops));
 }
 
 /** Pack a full-width pixel band into GS v 0 raster bytes. */

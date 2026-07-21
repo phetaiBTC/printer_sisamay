@@ -4,6 +4,7 @@ import { PrintOp } from '../printer/receipt-format';
 import { opsToRaster } from './receipt-raster';
 import { opsToTspl } from './receipt-tspl';
 import { ShellRunner } from './shell-runner';
+import { buildStickerTspl, StickerData } from './sticker-tspl';
 
 escpos.USB = require('escpos-usb');
 
@@ -38,11 +39,38 @@ const CHUNK_DELAY_MS = 20;
 export class PrintTransportService {
   constructor(private readonly shell: ShellRunner) {}
 
+  /** Print a receipt, encoded for whichever language the target printer speaks. */
   async print(printerName: string | undefined, ops: PrintOp[]): Promise<void> {
+    return this.dispatch(printerName, (language) => this.encode(ops, language));
+  }
+
+  /**
+   * Print a barcode sticker. TSPL only — ESC/POS receipt printers have no
+   * concept of a fixed-size label, so this fails loudly rather than spooling a
+   * job that would come out wrong.
+   */
+  async printSticker(
+    printerName: string | undefined,
+    sticker: StickerData,
+  ): Promise<void> {
+    return this.dispatch(printerName, (language) => {
+      if (language !== 'tspl') {
+        throw new ServiceUnavailableException(
+          'Sticker printing needs a TSPL label printer; the attached printer speaks ESC/POS.',
+        );
+      }
+      return buildStickerTspl(sticker);
+    });
+  }
+
+  private async dispatch(
+    printerName: string | undefined,
+    encode: (language: Language) => Buffer,
+  ): Promise<void> {
     // Default to the direct USB device (the printer this app ships with).
     // Set PRINT_AGENT_TRANSPORT=cups to route through the OS spooler instead.
     if (process.env.PRINT_AGENT_TRANSPORT !== 'cups') {
-      return this.printUsb(ops);
+      return this.printUsb(encode);
     }
     if (process.platform === 'win32') {
       // Raw passthrough on the Windows spooler needs host-specific setup;
@@ -54,7 +82,7 @@ export class PrintTransportService {
     // CUPS: send the job verbatim. Target the named queue when one is given,
     // otherwise let CUPS route to the system default destination.
     const args = printerName ? ['-d', printerName, '-o', 'raw'] : ['-o', 'raw'];
-    await this.shell.runWithInput('lp', args, this.encode(ops, this.language()));
+    await this.shell.runWithInput('lp', args, encode(this.language()));
   }
 
   /** Language override, if the operator forced one. */
@@ -108,9 +136,9 @@ export class PrintTransportService {
   }
 
   /** Write raw bytes straight to the USB device, in printer-sized chunks. */
-  private async printUsb(ops: PrintOp[]): Promise<void> {
+  private async printUsb(encode: (language: Language) => Buffer): Promise<void> {
     const device = this.openUsbDevice();
-    const data = this.encode(ops, this.language(this.deviceKey(device)));
+    const data = encode(this.language(this.deviceKey(device)));
 
     await new Promise<void>((resolve, reject) =>
       device.open((err: unknown) => (err ? reject(err) : resolve())),
