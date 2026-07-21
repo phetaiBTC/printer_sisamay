@@ -5,9 +5,9 @@ export const WIDTH = 32;
 
 /** Store header shown on the receipt — mirrors STORE in sale-receipt.html. */
 export const STORE = {
-  name: 'HAL Store',
+  name: 'Sisamay Vet',
   addr: 'ນະຄອນຫຼວງວຽງຈັນ, ສປປ ລາວ',
-  phone: '020 XX XXX XXX',
+  phone: '02096048247',
   currency: 'ກີບ',
 };
 
@@ -152,7 +152,7 @@ export function buildReceipt(s: ReceiptData): PrintOp[] {
   align('ct');
   text('ຂອບໃຈທີ່ໃຊ້ບໍລິການ');
   text('ກະລຸນາເກັບໃບເສັດໄວ້ເປັນຫຼັກຖານ');
-  text('Powered by HAL POS');
+  text('Powered by Sisamay Vet');
   text(s.saleNo);
 
   return ops;
