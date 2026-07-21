@@ -61,20 +61,20 @@ describe('PrintAgentController', () => {
       discovery.listPrinters.mockResolvedValue([{ name: 'Cashier', isDefault: true }]);
       const res = await controller.printReceipt({ sale: SALE });
       expect(res).toEqual({ success: true });
-      const [name, data] = transport.print.mock.calls[0];
+      const [name, ops] = transport.print.mock.calls[0];
       expect(name).toBe('Cashier');
-      expect(Buffer.isBuffer(data)).toBe(true);
-      expect(data.length).toBeGreaterThan(0);
+      expect(Array.isArray(ops)).toBe(true);
+      expect(ops.length).toBeGreaterThan(0);
     });
 
     it('prints to the OS default when no printer is configured', async () => {
       config.getDefaultPrinter.mockReturnValue(undefined);
       const res = await controller.printReceipt({ sale: SALE });
       expect(res).toEqual({ success: true });
-      const [name, data] = transport.print.mock.calls[0];
+      const [name, ops] = transport.print.mock.calls[0];
       expect(name).toBeUndefined();
-      expect(Buffer.isBuffer(data)).toBe(true);
-      expect(data.length).toBeGreaterThan(0);
+      expect(Array.isArray(ops)).toBe(true);
+      expect(ops.length).toBeGreaterThan(0);
     });
 
     it('rejects an invalid sale before printing', async () => {

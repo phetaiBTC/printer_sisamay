@@ -1,7 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Post } from '@nestjs/common';
 import { buildReceipt, validateReceipt } from '../printer/receipt-format';
 import { ConfigStore } from './config-store';
-import { opsToRaster } from './receipt-raster';
 import { PrinterDiscoveryService, PrinterInfo } from './printer-discovery.service';
 import { PrintTransportService } from './print-transport.service';
 import { toReceiptData } from './sale-adapter';
@@ -48,10 +47,10 @@ export class PrintAgentController {
     // otherwise the transport falls back to the OS default printer.
     const printer = this.config.getDefaultPrinter();
 
-    // Render to a raster image so Lao text prints correctly (thermal printers
-    // have no Lao codepage). See receipt-raster.ts.
-    const data = opsToRaster(buildReceipt(receipt));
-    await this.transport.print(printer, data);
+    // The transport encodes the ops for whichever printer language the attached
+    // device speaks (ESC/POS or TSPL) — both render Lao as a raster image, since
+    // thermal printers have no Lao codepage. See receipt-raster.ts.
+    await this.transport.print(printer, buildReceipt(receipt));
     return { success: true };
   }
 }

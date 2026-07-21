@@ -118,12 +118,12 @@ function renderCanvas(ops: PrintOp[]) {
   return canvas;
 }
 
-/** Pack a full-width pixel band into GS v 0 raster bytes. */
-function bandToRaster(
-  ctx: SKRSContext2D,
-  top: number,
-  rows: number,
-): Buffer {
+/**
+ * Pack a band of pixels into 1-bit-per-pixel rows, MSB first, where a set bit
+ * means ink. This is the ESC/POS convention; TSPL wants it inverted (see
+ * receipt-tspl.ts).
+ */
+function packBand(ctx: SKRSContext2D, top: number, rows: number): Buffer {
   const bytesPerRow = WIDTH_DOTS / 8;
   const img = ctx.getImageData(0, top, WIDTH_DOTS, rows);
   const raster = Buffer.alloc(bytesPerRow * rows, 0);
@@ -139,6 +139,37 @@ function bandToRaster(
       }
     }
   }
+  return raster;
+}
+
+/** A whole receipt as a 1bpp bitmap; set bit = ink. */
+export interface MonoBitmap {
+  widthDots: number;
+  bytesPerRow: number;
+  height: number;
+  bits: Buffer;
+}
+
+/** Render the receipt to a single 1bpp bitmap, for any printer language. */
+export function opsToMono(ops: PrintOp[]): MonoBitmap {
+  const canvas = renderCanvas(ops);
+  const ctx = canvas.getContext('2d');
+  return {
+    widthDots: WIDTH_DOTS,
+    bytesPerRow: WIDTH_DOTS / 8,
+    height: canvas.height,
+    bits: packBand(ctx, 0, canvas.height),
+  };
+}
+
+/** Pack a full-width pixel band into GS v 0 raster bytes. */
+function bandToRaster(
+  ctx: SKRSContext2D,
+  top: number,
+  rows: number,
+): Buffer {
+  const bytesPerRow = WIDTH_DOTS / 8;
+  const raster = packBand(ctx, top, rows);
 
   const header = Buffer.from([
     GS, 0x76, 0x30, 0x00,
